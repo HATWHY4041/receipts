@@ -83,7 +83,7 @@ export async function getDeepReceipt(sig: string): Promise<DeepReceipt | null> {
   const priceCheck = { ok: diffPct == null ? null : diffPct <= 10, cgPrice, diffPct };
 
   const since = hourly.filter((c) => c.t >= raw.blockTime - 3600);
-  const chart = [{ t: raw.blockTime, c: raw.price }, ...since.map((c) => ({ t: c.t, c: c.c }))];
+  const chart = [{ t: raw.blockTime, c: raw.price }, ...since.filter((c) => c.t > raw.blockTime).map((c) => ({ t: c.t, c: c.c }))];
   if (priceNow) chart.push({ t: Math.floor(Date.now() / 1000), c: priceNow });
   const peak = Math.max(raw.price, ...since.map((c) => c.h));
   const peakPct = pnl(raw.price, peak);

@@ -94,7 +94,7 @@ export async function checkCaller(mint: string, wallet: string, ts: number, twee
   ]);
   const priceNow = token?.priceUsd ?? null;
   const since = hourly.filter((c) => c.t >= ts - 3600);
-  const chart = priceAtCall ? [{ t: ts, c: priceAtCall }, ...since.map((c) => ({ t: c.t, c: c.c }))] : since.map((c) => ({ t: c.t, c: c.c }));
+  const chart = priceAtCall ? [{ t: ts, c: priceAtCall }, ...since.filter((c) => c.t > ts).map((c) => ({ t: c.t, c: c.c }))] : since.map((c) => ({ t: c.t, c: c.c }));
   if (priceNow) chart.push({ t: Math.floor(Date.now() / 1000), c: priceNow });
 
   // only trust a balance we actually read; never guess

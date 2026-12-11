@@ -7,7 +7,7 @@ import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { encodeMemo } from "@/lib/memo";
 import { MEMO_PROGRAM_ID, REGISTRY, CLUSTER } from "@/lib/config";
-import { amount, compact, usd } from "@/lib/format";
+import { amount, compact, ngn, usd } from "@/lib/format";
 import { TokenIcon, Attribution } from "@/components/Bits";
 
 type Hit = { mint: string; name: string; symbol: string; image: string | null; priceUsd: number | null; liquidityUsd: number | null };
@@ -132,7 +132,7 @@ export default function CallPage() {
             <div>
               <small>Price now</small>
               <b>{usd(prep?.token.priceUsd)}</b>
-              {prep?.ngn && prep.token.priceUsd ? <small>₦{amount(prep.token.priceUsd * prep.ngn)}</small> : null}
+              {prep?.ngn && prep.token.priceUsd ? <small>{ngn(prep.token.priceUsd * prep.ngn)}</small> : null}
             </div>
             <div>
               <small>Liquidity</small>

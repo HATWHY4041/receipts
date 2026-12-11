@@ -33,3 +33,8 @@ export function amount(n: number | null | undefined) {
   if (Math.abs(n) < 1e-9) return "0";
   return Intl.NumberFormat("en-US", { notation: Math.abs(n) >= 1e6 ? "compact" : "standard", maximumFractionDigits: 2 }).format(n);
 }
+export function ngn(n: number | null | undefined) {
+  if (n == null) return "—";
+  if (n >= 1) return "₦" + n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  return "₦" + n.toPrecision(3);
+}
