@@ -1,0 +1,74 @@
+# 🧾 Receipts — did they call it, or dump on you?
+
+**Long Tail hackathon (CoinGecko API × Superteam) · Consumer Apps track**
+
+On crypto X anyone can claim they "called it early", and nobody can check. Some callers also buy a token, tell followers to buy, then sell into that demand.
+
+**Receipts** makes every call provable:
+
+1. **Call it.** Connect a Solana wallet and pick any token, even a tiny long-tail one. The live CoinGecko price is locked in, and the call is signed by your wallet and written onchain. It can't be edited or deleted.
+2. **Share the receipt.** Every call gets a page and an X preview card showing live profit or loss since the call.
+3. **Get checked.** Receipts reads the caller's wallet on Solana mainnet and compares the bag they held at call time with what they hold now:
+   - ✅ **Held the bag**
+   - ⚠️ **Trimmed / Sold everything**
+   - 🚨 **Dumped on followers** (sold 50% or more within 72h of the call)
+   - 🟠 **No skin in the game** (didn't hold the token they told people to buy)
+4. **Caller scorecard.** Every wallet gets a public track record (win rate, average return, dumps on followers) and a Trust score.
+
+**Who it's for:** people on crypto X who follow callers and want to know who to trust, and honest callers who want proof they're right.
+
+## Screenshots
+
+_Add 2–4 screenshots or GIFs here: home feed, make a call, a receipt, a caller scorecard._
+
+## How the CoinGecko API is used
+
+All market data comes from the CoinGecko API (onchain / GeckoTerminal endpoints). Without it there is no receipt.
+
+| What | Endpoint |
+| --- | --- |
+| Token search when making a call | `GET /onchain/search/pools?query=…&network=solana&include=base_token` |
+| Token name, logo, live price, liquidity, top pool | `GET /onchain/networks/solana/tokens/{address}?include=top_pools` |
+| Batch live prices for the feed and scorecards | `GET /onchain/simple/networks/solana/token_price/{addresses}?include_24hr_price_change=true` |
+| **Price check**: was the price written on the receipt the real market price at that minute? | `GET /onchain/networks/solana/pools/{pool}/ohlcv/minute?before_timestamp=…&token={address}` |
+| Chart and peak gain since the call | `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour?token={address}` |
+| **The caller's own buys and sells** in the token's top pool (last 24h) | `GET /onchain/networks/solana/pools/{pool}/trades` (filtered by `tx_from_address`) |
+| Naira price when making a call | `GET /simple/price?ids=usd-coin&vs_currencies=ngn` |
+
+"Data by CoinGecko API" attribution appears on every screen that shows this data.
+
+## How Solana is used
+
+- **Wallet signing:** callers connect any Solana wallet (Phantom, Solflare, Backpack… through Wallet Standard).
+- **Onchain receipt:** each call is a Solana transaction with an SPL Memo, `RCPT1|mint|priceUsd|unixTs|callerBalance|note`, signed by the caller. The block time is the official timestamp of the call.
+- **Public index, no database:** every receipt transaction also makes a 0-lamport transfer to a public registry address (`NEXT_PUBLIC_REGISTRY`). The feed and scorecards are read straight from the chain with `getSignaturesForAddress` and `getParsedTransactions`. Receipts has no backend database.
+- **Wallet truth check:** `getParsedTokenAccountsByOwner` on Solana mainnet reads how much of the token the caller really holds now, compared with the bag recorded in their receipt.
+- Receipts are written on **devnet** by default (free to try). Set `NEXT_PUBLIC_RECORD_RPC_URL` and `NEXT_PUBLIC_CLUSTER=mainnet-beta` to write them on mainnet.
+
+## Run it locally
+
+You need Node.js 20 or newer.
+
+```bash
+git clone https://github.com/HATWHY4041/receipts.git
+cd receipts
+npm install
+cp .env.example .env.local   # then put your CoinGecko key in CG_API_KEY
+npm run dev                  # open http://localhost:3000
+```
+
+To make a call on devnet, your wallet needs a little devnet SOL for the fee. Use the "Get some free" button on the call page, or https://faucet.solana.com.
+
+### Environment variables
+
+See `.env.example`. **Never commit a real API key.** `.env*.local` is in `.gitignore`.
+
+## Built during the hackathon
+
+Everything in this repo was built from 11 Dec 2026, inside the Long Tail build window (1–15 Dec 2026).
+
+## Limits (honest notes)
+
+- The 24h trade list depends on the CoinGecko pool trades endpoint, which returns recent trades in the token's top pool only.
+- "Dumped on followers" compares balances at call time and now. A wallet could move tokens to another wallet. That still counts as no longer holding.
+- Not financial advice.
