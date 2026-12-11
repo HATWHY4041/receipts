@@ -13,7 +13,8 @@ On crypto X anyone can claim they "called it early", and nobody can check. Some 
    - ⚠️ **Trimmed / Sold everything**
    - 🚨 **Dumped on followers** (sold 50% or more within 72h of the call)
    - 🟠 **No skin in the game** (didn't hold the token they told people to buy)
-4. **Caller scorecard.** Every wallet gets a public track record (win rate, average return, dumps on followers) and a Trust score.
+4. **Check a caller: works on any influencer, even if they never use Receipts.** Paste their X post link, the token address and their public wallet. Receipts reads the exact post time from the link (X post IDs contain their timestamp), prices the token at that minute with CoinGecko OHLCV, then reads the wallet's history in that token on Solana mainnet. Did they buy in the 48h before posting? Did they sell in the 72h after? You get a verdict and every wallet move, with Solscan links.
+5. **Caller scorecard.** Every wallet gets a public track record (win rate, average return, dumps on followers) and a Trust score.
 
 **Who it's for:** people on crypto X who follow callers and want to know who to trust, and honest callers who want proof they're right.
 
@@ -38,6 +39,8 @@ All market data comes from the CoinGecko API (onchain / GeckoTerminal endpoints)
 "Data by CoinGecko API" attribution appears on every screen that shows this data.
 
 ## How Solana is used
+
+- **Wallet history for Check a caller:** Receipts derives the wallet's token accounts for the mint (classic SPL and Token-2022), pulls their signatures, and reads pre/post token balances from each transaction. That rebuilds every in/out move of the token with onchain timestamps.
 
 - **Wallet signing:** callers connect any Solana wallet (Phantom, Solflare, Backpack… through Wallet Standard).
 - **Onchain receipt:** each call is a Solana transaction with an SPL Memo, `RCPT1|mint|priceUsd|unixTs|callerBalance|note`, signed by the caller. The block time is the official timestamp of the call.

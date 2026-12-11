@@ -21,6 +21,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               RECEIPTS<span>.</span>
             </Link>
             <nav>
+              <Link href="/check" className="btn small ghost">
+                Check a caller
+              </Link>
               <Link href="/call" className="btn small">
                 Make a call
               </Link>

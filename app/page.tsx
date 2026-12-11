@@ -24,9 +24,14 @@ export default async function Home() {
           or <em>dump on you?</em>
         </h1>
         <p>Every call on Receipts is signed by the caller's wallet and written onchain on Solana, so it can't be deleted or edited. We track it live with CoinGecko data and watch whether the caller sold while their followers were buying.</p>
-        <Link href="/call" className="btn green">
-          Make a call →
-        </Link>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <Link href="/check" className="btn">
+            Check a caller →
+          </Link>
+          <Link href="/call" className="btn green">
+            Make an onchain call
+          </Link>
+        </div>
       </section>
 
       <div className="how">
