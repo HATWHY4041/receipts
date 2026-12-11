@@ -30,5 +30,6 @@ export function stamp(ts: number) {
 }
 export function amount(n: number | null | undefined) {
   if (n == null) return "—";
-  return Intl.NumberFormat("en-US", { notation: n >= 1e6 ? "compact" : "standard", maximumFractionDigits: 2 }).format(n);
+  if (Math.abs(n) < 1e-9) return "0";
+  return Intl.NumberFormat("en-US", { notation: Math.abs(n) >= 1e6 ? "compact" : "standard", maximumFractionDigits: 2 }).format(n);
 }

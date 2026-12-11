@@ -26,11 +26,11 @@ async function walletMoves(owner: string, mint: string): Promise<Move[] | null> 
     const conn = mainnetConn();
     const o = new PublicKey(owner), m = new PublicKey(mint);
     const atas = TOKEN_PROGRAMS.map((p) => PublicKey.findProgramAddressSync([o.toBuffer(), p.toBuffer(), m.toBuffer()], ATA_PROGRAM)[0]);
-    const current = await conn.getParsedTokenAccountsByOwner(o, { mint: m }).then((r) => r.value.map((a) => a.pubkey)).catch(() => []);
+    const current = await conn.getParsedTokenAccountsByOwner(o, { mint: m }).then((r) => r.value.map((a) => a.pubkey));
     const accounts = Array.from(new Set([...atas, ...current].map((a) => a.toBase58())));
     const sigSet = new Set<string>();
     for (const a of accounts) {
-      const sigs = await conn.getSignaturesForAddress(new PublicKey(a), { limit: 30 }).catch(() => []);
+      const sigs = await conn.getSignaturesForAddress(new PublicKey(a), { limit: 30 });
       sigs.filter((s) => !s.err).forEach((s) => sigSet.add(s.signature));
     }
     const sigs = Array.from(sigSet).slice(0, 40);
@@ -38,6 +38,7 @@ async function walletMoves(owner: string, mint: string): Promise<Move[] | null> 
     {
       const batch = sigs;
       const txs = await fetchParsed(conn, batch, 3);
+      if (txs.some((t) => t === null)) throw new Error("incomplete history");
       txs.forEach((tx, j) => {
         if (!tx?.meta || !tx.blockTime) return;
         const sum = (list: any[] | null | undefined) =>
@@ -96,7 +97,8 @@ export async function checkCaller(mint: string, wallet: string, ts: number, twee
   const chart = priceAtCall ? [{ t: ts, c: priceAtCall }, ...since.map((c) => ({ t: c.t, c: c.c }))] : since.map((c) => ({ t: c.t, c: c.c }));
   if (priceNow) chart.push({ t: Math.floor(Date.now() / 1000), c: priceNow });
 
-  const balNow = balNowRpc ?? (moves && moves.length ? moves[moves.length - 1].after : moves ? 0 : null);
+  // only trust a balance we actually read; never guess
+  const balNow = moves ? balNowRpc : null;
   let balAtCall: number | null = null;
   let boughtBefore = 0, soldAfter72h = 0;
   if (moves) {
