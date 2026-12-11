@@ -20,7 +20,21 @@ On crypto X anyone can claim they "called it early", and nobody can check. Some 
 
 ## Screenshots
 
-_Add 2–4 screenshots or GIFs here: home feed, make a call, a receipt, a caller scorecard._
+Real screens from the live app (devnet receipts, CoinGecko data).
+
+| Live feed + top callers | Make a call |
+| --- | --- |
+| ![Home feed](docs/screenshots/01-home-feed.png) | ![Make a call](docs/screenshots/02-make-a-call.png) |
+
+| The receipt | Check a caller |
+| --- | --- |
+| ![Receipt](docs/screenshots/03-receipt.png) | ![Check a caller](docs/screenshots/04-check-a-caller.png) |
+
+| Caller scorecard | Live recording: signing a call with Phantom |
+| --- | --- |
+| ![Scorecard](docs/screenshots/05-caller-scorecard.png) | ![Make a call live](docs/screenshots/make-a-call-live.gif) |
+
+**Live app:** https://receipts-calls-five.vercel.app
 
 ## How the CoinGecko API is used
 
