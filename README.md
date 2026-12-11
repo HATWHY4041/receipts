@@ -74,4 +74,5 @@ Everything in this repo was built from 11 Dec 2026, inside the Long Tail build w
 
 - The 24h trade list depends on the CoinGecko pool trades endpoint, which returns recent trades in the token's top pool only.
 - "Dumped on followers" compares balances at call time and now. A wallet could move tokens to another wallet. That still counts as no longer holding.
+- Check a caller reads up to the 30 most recent transactions per token account. For very busy wallets, the "bag at post time" is the balance at the start of that window.
 - Not financial advice.
