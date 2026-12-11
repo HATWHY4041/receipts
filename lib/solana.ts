@@ -2,6 +2,26 @@ import { Connection, PublicKey, ParsedTransactionWithMeta } from "@solana/web3.j
 import { MAINNET_RPC, RECORD_RPC, REGISTRY } from "./config";
 import { decodeMemo, CallMemo } from "./memo";
 
+export async function fetchParsed(conn: Connection, sigs: string[], concurrency = 4) {
+  const out: (ParsedTransactionWithMeta | null)[] = new Array(sigs.length).fill(null);
+  let i = 0;
+  async function worker() {
+    while (i < sigs.length) {
+      const k = i++;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          out[k] = await conn.getParsedTransaction(sigs[k], { maxSupportedTransactionVersion: 0, commitment: "confirmed" });
+          break;
+        } catch {
+          await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+        }
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, sigs.length) }, worker));
+  return out;
+}
+
 export const recordConn = () => new Connection(RECORD_RPC, "confirmed");
 export const mainnetConn = () => new Connection(MAINNET_RPC, "confirmed");
 
@@ -37,14 +57,11 @@ export async function listRawReceipts(limit = 40): Promise<RawReceipt[]> {
   const ok = sigs.filter((s) => !s.err).map((s) => s.signature);
   if (!ok.length) return [];
   const out: RawReceipt[] = [];
-  for (let i = 0; i < ok.length; i += 10) {
-    const batch = ok.slice(i, i + 10);
-    const txs = await conn.getParsedTransactions(batch, { maxSupportedTransactionVersion: 0, commitment: "confirmed" });
-    txs.forEach((tx, j) => {
-      const r = toRaw(batch[j], tx);
-      if (r) out.push(r);
-    });
-  }
+  const txs = await fetchParsed(conn, ok);
+  txs.forEach((tx, j) => {
+    const r = toRaw(ok[j], tx);
+    if (r) out.push(r);
+  });
   return out.sort((a, b) => b.blockTime - a.blockTime);
 }
 

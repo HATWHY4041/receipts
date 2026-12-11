@@ -1,6 +1,6 @@
 import { PublicKey } from "@solana/web3.js";
 import { getToken, ohlcv, TokenInfo } from "./coingecko";
-import { mainnetConn, tokenBalance } from "./solana";
+import { fetchParsed, mainnetConn, tokenBalance } from "./solana";
 import { pnl, Verdict } from "./receipts";
 
 const ATA_PROGRAM = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
@@ -30,14 +30,14 @@ async function walletMoves(owner: string, mint: string): Promise<Move[] | null> 
     const accounts = Array.from(new Set([...atas, ...current].map((a) => a.toBase58())));
     const sigSet = new Set<string>();
     for (const a of accounts) {
-      const sigs = await conn.getSignaturesForAddress(new PublicKey(a), { limit: 60 }).catch(() => []);
+      const sigs = await conn.getSignaturesForAddress(new PublicKey(a), { limit: 40 }).catch(() => []);
       sigs.filter((s) => !s.err).forEach((s) => sigSet.add(s.signature));
     }
-    const sigs = Array.from(sigSet);
+    const sigs = Array.from(sigSet).slice(0, 60);
     const moves: Move[] = [];
-    for (let i = 0; i < sigs.length; i += 20) {
-      const batch = sigs.slice(i, i + 20);
-      const txs = await conn.getParsedTransactions(batch, { maxSupportedTransactionVersion: 0 });
+    {
+      const batch = sigs;
+      const txs = await fetchParsed(conn, batch, 5);
       txs.forEach((tx, j) => {
         if (!tx?.meta || !tx.blockTime) return;
         const sum = (list: any[] | null | undefined) =>
