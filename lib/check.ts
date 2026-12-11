@@ -30,14 +30,14 @@ async function walletMoves(owner: string, mint: string): Promise<Move[] | null> 
     const accounts = Array.from(new Set([...atas, ...current].map((a) => a.toBase58())));
     const sigSet = new Set<string>();
     for (const a of accounts) {
-      const sigs = await conn.getSignaturesForAddress(new PublicKey(a), { limit: 40 }).catch(() => []);
+      const sigs = await conn.getSignaturesForAddress(new PublicKey(a), { limit: 30 }).catch(() => []);
       sigs.filter((s) => !s.err).forEach((s) => sigSet.add(s.signature));
     }
-    const sigs = Array.from(sigSet).slice(0, 60);
+    const sigs = Array.from(sigSet).slice(0, 40);
     const moves: Move[] = [];
     {
       const batch = sigs;
-      const txs = await fetchParsed(conn, batch, 5);
+      const txs = await fetchParsed(conn, batch, 3);
       txs.forEach((tx, j) => {
         if (!tx?.meta || !tx.blockTime) return;
         const sum = (list: any[] | null | undefined) =>

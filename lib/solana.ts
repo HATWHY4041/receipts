@@ -22,8 +22,8 @@ export async function fetchParsed(conn: Connection, sigs: string[], concurrency 
   return out;
 }
 
-export const recordConn = () => new Connection(RECORD_RPC, "confirmed");
-export const mainnetConn = () => new Connection(MAINNET_RPC, "confirmed");
+export const recordConn = () => new Connection(RECORD_RPC, { commitment: "confirmed", disableRetryOnRateLimit: true });
+export const mainnetConn = () => new Connection(MAINNET_RPC, { commitment: "confirmed", disableRetryOnRateLimit: true });
 
 export type RawReceipt = CallMemo & { sig: string; caller: string; blockTime: number };
 
