@@ -4,13 +4,28 @@ import { CG_BASE, CG_KEY } from "./config";
 
 export class CoinGeckoError extends Error {}
 
+// Analyst/Pro keys use pro-api.coingecko.com; free Demo keys use api.coingecko.com.
+// We try the configured base first and fall back to the other one if the key is rejected.
+const DEMO_BASE = "https://api.coingecko.com/api/v3";
+const PRO_BASE = "https://pro-api.coingecko.com/api/v3";
+let activeBase = CG_BASE;
+
+async function cgFetch(base: string, path: string, revalidate: number) {
+  const header = base.includes("pro-api") ? "x-cg-pro-api-key" : "x-cg-demo-api-key";
+  return fetch(base + path, { headers: { [header]: CG_KEY, accept: "application/json" }, next: { revalidate } });
+}
+
 async function cg<T = any>(path: string, revalidate = 30): Promise<T> {
   if (!CG_KEY) throw new CoinGeckoError("CoinGecko API key missing. Add CG_API_KEY to your environment.");
-  const header = CG_BASE.includes("pro-api") ? "x-cg-pro-api-key" : "x-cg-demo-api-key";
-  const res = await fetch(CG_BASE + path, {
-    headers: { [header]: CG_KEY, accept: "application/json" },
-    next: { revalidate },
-  });
+  let res = await cgFetch(activeBase, path, revalidate);
+  if ([400, 401, 403].includes(res.status)) {
+    const other = activeBase.includes("pro-api") ? DEMO_BASE : PRO_BASE;
+    const retry = await cgFetch(other, path, revalidate);
+    if (retry.ok) {
+      activeBase = other;
+      res = retry;
+    }
+  }
   if (!res.ok) throw new CoinGeckoError(`CoinGecko ${res.status} on ${path.split("?")[0]}`);
   return res.json() as Promise<T>;
 }
